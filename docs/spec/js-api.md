@@ -679,7 +679,7 @@ const r = await nem.generate({provider: "anthropic", model: "claude-opus-5-5", s
 - 小版を上げるのは互換を保つ追加（関数・省略できる鍵・戻り値の鍵・列挙の値を足す）、大版を上げるのは互換を壊す変更（名前・型・意味・戻り値の形を変える・関数を消す・誤りにならなかった呼び方を誤りにする）。上げたら小版は 0。
 
 #### `nem.specVersion: string`
-共通仕様の版（大.小）。**いまは `"0.1"`**（どの実装も同じ値を返す。リポジトリの README の「仕様の版: 1」は文書の版で、別物）。値のプロパティで書き換えられない（代入しても変わらない・例外にもならない）。
+この実装が準拠している共通仕様の版（`大.小.改訂`、正は `docs/spec/VERSION`）。**いまは `"0.1.1"`**（同じ仕様に追従した実装は同じ値を返す）。値のプロパティで書き換えられない（代入しても変わらない・例外にもならない）。
 
 #### 同梱の `packages.js`（§7.10）と `describe-package`
 - `M-x list-packages`（`*Packages*`・`package-menu-mode`）と、`M-x describe-package {name}`（`<f1> P`。nem は C-h が DEL）。名前の確認・補完つきの問い・誤り `describe-package: 知らないパッケージ: <名前>` はコア、表示は JS の `package-describe`（JS のコマンドは引数 `name` を受けられないため）。

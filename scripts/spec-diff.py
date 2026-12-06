@@ -168,8 +168,13 @@ def main(argv):
         print("info:", line)
     for line in must:
         print("MUST:", line)
+    def label(r):
+        impl = r.get("implementation")
+        sv = r.get("specVersion")
+        return f"{impl} spec {sv}" if sv else f"{impl}"
+
     print(f"--- {len(must)} must, {len(info)} info "
-          f"({base.get('implementation')} vs {other.get('implementation')})")
+          f"({label(base)} vs {label(other)})")
     return 1 if must else 0
 
 

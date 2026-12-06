@@ -47,7 +47,7 @@ if (nem.platform === "mac") nem.defineProjectType({name: "xcode", markers: ["*.x
 
 ## §3.12 パッケージ
 
-- `nem.specVersion` は `Info.plist` の版 0.1.x の大版.小版を返す。
+- `nem.specVersion` は `Packages.specVersion`（`docs/spec/VERSION` および `Info.plist` の `NemSpecVersion` と同値の `大.小.改訂`）を返す。
 - `nem.packages()` の `file` は `/` 区切りの絶対パス。
 
 ## §5 読み込みの順と場所

@@ -108,6 +108,7 @@ let hooks = (["after-change-major-mode-hook", "after-save-hook", "find-file-hook
 let keymapsOut: [String: Any] = Dictionary(uniqueKeysWithValues: e.namedKeymaps.keys.sorted().map { ($0, keymap(e.namedKeymaps[$0]!)) })
 let registry: [String: Any] = [
     "format": "nem-registry/1",
+    "specVersion": Packages.specVersion,
     "implementation": "nem.mac",
     "commands": commands,
     "options": options,

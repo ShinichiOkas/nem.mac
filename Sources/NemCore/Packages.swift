@@ -4,8 +4,8 @@ import Foundation
 // ヘッダの解析・要求の判定・package-load-list の判定と、読み込みの記録（nem.packages() の行）。
 // AD-5: 読み込みの処理・ヘッダの解析・要求の判定はコア（同じ入力から同じ出力が出る関数）。nem.win の src/core/Packages.cpp と同じ規則・同じ文言。
 public enum Packages {
-    /// 共通仕様の版（大.小。nem.specVersion・Package-Requires の nem）。Info.plist の版 0.1.x の大版.小版と同じ番号
-    public static let specVersion = "0.1"
+    /// この実装が準拠している共通仕様の版（大.小.改訂。正は docs/spec/VERSION。nem.specVersion・Package-Requires の nem・M-x version に使う）
+    public static let specVersion = "0.1.1"
 
     /// 本体が持つ機能の版の表（順は表のとおり。nem.features()）
     public static let featureTable: [(String, String)] = [

@@ -102,7 +102,7 @@
 
 - doctor.js・packages.js はもと nem.win が書いて、同じバイトのまま取り込んだ。tetris.js は nem.win の `M-x ai`（ollama の gemma4）が書いた。台本 `conformance/30-doctor.json` は nem.win の tests/doctor と同じ中身。
 - §3.12 の `notes` は nem.win が足した鍵。`describe-package` の分け方（コアが名前の確認、JS の `package-describe` が表示）は nem.win と同じ。
-- §3.12 `nem.specVersion`: nem.mac は Info.plist の版 0.1.x の大版.小版を返す。
+- §3.12 `nem.specVersion`: nem.mac は `Packages.specVersion`（`docs/spec/VERSION` と同値の `大.小.改訂`）を返す。
 - §3.11 は nem.win の W-35・docs/proposal-generate.md、§3.12 は W-36・docs/proposal-packages.md が出どころ（§3.12 は実装が提案から変わった所があり、nem.win の実装〈src/core/Packages.cpp〉に合わせた）。使い方の例（ツールのループ・時間切れ）は docs/proposal-generate.md §6。
 - §3.11 の `generate` は、仕様の文言は nem.win と同じ。
 

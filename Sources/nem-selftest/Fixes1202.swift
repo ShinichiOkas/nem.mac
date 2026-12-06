@@ -219,42 +219,50 @@ private func isearchRepeatTests() {
 /// リポジトリの根（このファイルから 3 つ上）
 private let repoRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
-// S-66・S-67: M-x version と版の表記
+// S-66・S-67: M-x version と版の表記（＋ docs/spec/VERSION との整合）
 private func versionTests() {
-    // 番号は version.txt・Info.plist・nem-mcp の serverInfo・中核の定数で同じ
+    // 番号は version.txt・Info.plist・nem-mcp の serverInfo・中核の定数で同じ。仕様の版も docs/spec/VERSION・Packages.specVersion・Info.plist・nem-mcp で揃う
     let txt = (try? String(contentsOf: repoRoot.appendingPathComponent("version.txt"), encoding: .utf8))?
         .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    let spec = (try? String(contentsOf: repoRoot.appendingPathComponent("docs/spec/VERSION"), encoding: .utf8))?
+        .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     check(!txt.isEmpty && txt == NemVersion.number, "version.txt matches NemVersion.number (\(txt) \(NemVersion.number))")
-    check(txt.split(separator: ".").count == 3 && txt.split(separator: ".").allSatisfy { Int($0) != nil }, "version is major.minor.patch (\(txt))")
+    let verParts = txt.split(separator: "."), specParts = spec.split(separator: ".")
+    check(verParts.count == 3 && verParts.allSatisfy { Int($0) != nil }, "version is major.minor.patch (\(txt))")
+    check(!spec.isEmpty && spec == Packages.specVersion, "docs/spec/VERSION matches Packages.specVersion (\(spec) \(Packages.specVersion))")
+    check(specParts.count == 3 && specParts.allSatisfy { Int($0) != nil }, "specVersion is major.minor.revision (\(spec))")
+    check(verParts.prefix(2) == specParts.prefix(2), "version major.minor matches specVersion major.minor (\(txt) vs \(spec))")
     let plist = (try? Data(contentsOf: repoRoot.appendingPathComponent("Resources/Info.plist")))
         .flatMap { try? PropertyListSerialization.propertyList(from: $0, format: nil) as? [String: Any] }
     check(plist?["CFBundleShortVersionString"] as? String == txt, "Info.plist version matches version.txt")
+    check(plist?["NemSpecVersion"] as? String == spec, "Info.plist NemSpecVersion matches docs/spec/VERSION")
     let mcp = (try? String(contentsOf: repoRoot.appendingPathComponent("Sources/nem-mcp/main.swift"), encoding: .utf8)) ?? ""
-    check(mcp.contains("\"serverInfo\": [\"name\": \"nem\", \"version\": \"\(txt)\"]"), "nem-mcp serverInfo.version matches version.txt")
+    check(mcp.contains("\"serverInfo\": [\"name\": \"nem\", \"version\": \"\(txt)+spec.\(spec)\"]"), "nem-mcp serverInfo.version matches version+spec")
 
     // 文面（W-34 の ①〜④）
-    let run = NemVersion.Stamp(version: "0.1.1", commit: "abc1234", time: "2026-12-02 00:32:10")
+    let run = NemVersion.Stamp(version: "0.1.3", specVersion: "0.1.1", commit: "abc1234", time: "2026-12-06 13:30:10")
     let loc = "/Users/x/Applications/nem.app"
     check(NemVersion.text(running: run, placed: .stamp(run), location: loc)
-          == "nem 0.1.1 (abc1234, 2026-12-02 00:32) 置かれた版と同じ /Users/x/Applications/nem.app", "version: same")
-    let newer = NemVersion.Stamp(version: "0.1.2", commit: "def5678-dirty", time: "2026-12-02 00:32:11")
+          == "nem 0.1.3 (spec 0.1.1, abc1234, 2026-12-06 13:30) 置かれた版と同じ /Users/x/Applications/nem.app", "version: same")
+    let newer = NemVersion.Stamp(version: "0.1.4", specVersion: "0.1.2", commit: "def5678-dirty", time: "2026-12-06 13:30:11")
     check(NemVersion.text(running: run, placed: .stamp(newer), location: loc)
-          == "この起動より新しい版が置かれています（0.1.2 (def5678（未コミットの変更あり）, 2026-12-02 00:32)）。閉じて起動し直してください 起動中: 0.1.1 (abc1234, 2026-12-02 00:32) /Users/x/Applications/nem.app",
+          == "この起動より新しい版が置かれています（0.1.4 (spec 0.1.2, def5678（未コミットの変更あり）, 2026-12-06 13:30)）。閉じて起動し直してください 起動中: 0.1.3 (spec 0.1.1, abc1234, 2026-12-06 13:30) /Users/x/Applications/nem.app",
           "version: newer placed (compares seconds)")
-    let older = NemVersion.Stamp(version: "0.1.0", commit: "unknown", time: "2026-12-01 09:00:00")
+    let older = NemVersion.Stamp(version: "0.1.0", specVersion: "", commit: "unknown", time: "2026-12-01 09:00:00")
     check(NemVersion.text(running: run, placed: .stamp(older), location: loc)
-          == "この起動と違う版（起動中より前のビルド）が置かれています（0.1.0 (commit 不明, 2026-12-01 09:00)）。閉じて起動し直してください 起動中: 0.1.1 (abc1234, 2026-12-02 00:32) /Users/x/Applications/nem.app",
-          "version: older placed")
+          == "この起動と違う版（起動中より前のビルド）が置かれています（0.1.0 (commit 不明, 2026-12-01 09:00)）。閉じて起動し直してください 起動中: 0.1.3 (spec 0.1.1, abc1234, 2026-12-06 13:30) /Users/x/Applications/nem.app",
+          "version: older placed (legacy Info.plist without specVersion)")
     check(NemVersion.text(running: run, placed: .unreadable("版の情報を読めません"), location: loc)
-          == "nem 0.1.1 (abc1234, 2026-12-02 00:32)・置かれている版は読めません（版の情報を読めません） /Users/x/Applications/nem.app",
+          == "nem 0.1.3 (spec 0.1.1, abc1234, 2026-12-06 13:30)・置かれている版は読めません（版の情報を読めません） /Users/x/Applications/nem.app",
           "version: unreadable")
     check(!NemVersion.text(running: run, placed: .stamp(run), location: loc).contains("最新"), "version never says latest")
 
-    // コマンド: 戻り値は文字列。対話で呼ぶとエコーに同じ文、構造化ではエコーに出さない
+    // コマンド: 戻り値は文字列で spec <specVersion> を含む。対話で呼ぶとエコーに同じ文、構造化ではエコーに出さない
     let e = fresh()
     e.message("")
     let r = (try? e.call("version"))?.stringValue ?? ""
     check(r.hasPrefix("nem ") || r.hasPrefix("この起動"), "version returns the text (\(r))")
+    check(r.contains("spec \(spec), "), "version includes spec version (\(r))")
     check(e.echo == "", "version called structurally does not echo (\(e.echo))")
     e.run("version")
     check(e.echo == r, "M-x version echoes the same text (\(e.echo))")

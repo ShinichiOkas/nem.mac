@@ -63,6 +63,6 @@
 
 ## §22 版の表記と version
 
-- 番号は根の `version.txt` に置き、`Resources/Info.plist`（`CFBundleShortVersionString`）・`NemVersion.number`・nem-mcp と同じ値に保つ（selftest が確かめる）。commit とビルドの日時（秒まで）は `scripts/build-app.sh` が組んだ nem.app の `Info.plist` に `NemCommit`・`NemBuildTime` として書く。
-- `<場所>` は nem.app のパス。起動の始め（Editor の初期化）に自分の `Info.plist` の値を覚え、呼ばれたときにディスクの `<場所>/Contents/Info.plist` を読む（実行はしない）。理由の文は `起動した場所に nem.app がありません`・`版の情報を読めません`・`版の番号・commit・日時の情報がありません`。nem.app の外（`swift run`・撮影・nem-spec）で動いているときは、commit は不明、日時は起動した時の実行ファイルの更新日時で、4 の形・場所は実行ファイルのパスになる。
+- 番号は根の `version.txt` に置き、`Resources/Info.plist`（`CFBundleShortVersionString`）・`NemVersion.number`・nem-mcp と同じ値に保つ（selftest が確かめる）。準拠する仕様の版は `docs/spec/VERSION` に置き、`Packages.specVersion`・`Resources/Info.plist`（`NemSpecVersion`）・nem-mcp の `serverInfo.version`（`<本体版>+spec.<仕様の版>`）を揃える（selftest が確かめる）。commit とビルドの日時（秒まで）は `scripts/build-app.sh` が組んだ nem.app の `Info.plist` に `NemCommit`・`NemBuildTime` として書く（`NemSpecVersion` も `docs/spec/VERSION` から書く）。
+- `<場所>` は nem.app のパス。起動の始め（Editor の初期化）に自分の `Info.plist` の値を覚え、呼ばれたときにディスクの `<場所>/Contents/Info.plist` を読む（実行はしない）。理由の文は `起動した場所に nem.app がありません`・`版の情報を読めません`・`版の番号・commit・日時の情報がありません`。`NemSpecVersion` が無い旧版 nem.app の `Info.plist` は仕様の版を空として読み、比較できるようにする。nem.app の外（`swift run`・撮影・nem-spec）で動いているときは、仕様の版は `Packages.specVersion`、commit は不明、日時は起動した時の実行ファイルの更新日時で、4 の形・場所は実行ファイルのパスになる。
 - 既知の保留の記録: 実際の置き換え（install.sh で入れ直す）の検知は、撮影の起動の中で同じ場所の `Info.plist` を書き換えて確かめた。

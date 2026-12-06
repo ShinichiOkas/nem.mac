@@ -47,13 +47,14 @@ func packagesTests() {
     // ---- 要求の判定
     do {
         check(P.featureTable.count == 12, "features count 12")
-        func reason(_ t: String) -> String { P.unmetReason(P.parseHeader("// a --- b\n// Package-Requires: \(t)\n").needs, specVersion: "0.1") }
-        check(reason("nem 0.1, generate 1") == "" && reason("nem 0.0") == "" && reason("generate 1.0") == "", "requirements met")
-        check(reason("nem 0.2") == "nem 0.2 が要る・この nem は 0.1", "nem too new")
+        func reason(_ t: String) -> String { P.unmetReason(P.parseHeader("// a --- b\n// Package-Requires: \(t)\n").needs, specVersion: "0.1.1") }
+        check(reason("nem 0.1, generate 1") == "" && reason("nem 0.1.0") == "" && reason("nem 0.1.1") == "" && reason("nem 0.0") == "" && reason("generate 1.0") == "", "requirements met")
+        check(reason("nem 0.1.2") == "nem 0.1.2 が要る・この nem は 0.1.1", "nem spec revision too new")
+        check(reason("nem 0.2") == "nem 0.2 が要る・この nem は 0.1.1", "nem too new")
         check(reason("generate 1.2") == "generate 1.2 が要る・この nem は 1.0", "feature minor")
         check(reason("generate 2") == "generate 2 が要る・この nem は 1.0（大版が違う）", "feature major")
         check(reason("nosuch 1") == "nosuch 1 が要る・この nem には無い", "feature missing")
-        check(reason("nem 9, nosuch 1") == "nem 9 が要る・この nem は 0.1／nosuch 1 が要る・この nem には無い", "several reasons")
+        check(reason("nem 9, nosuch 1") == "nem 9 が要る・この nem は 0.1.1／nosuch 1 が要る・この nem には無い", "several reasons")
         let h = P.parseHeader("// a --- b\n// Package-Requires: generate 1, buffer 1.2, buffer 1.4\n")
         check(P.unmetReason(h.needs, specVersion: "0.1", features: [("generate", "2.0"), ("buffer", "1.3")])
               == "generate 1 が要る・この nem は 2.0（大版が違う）／buffer 1.4 が要る・この nem は 1.3", "future major")
@@ -117,7 +118,7 @@ func packagesTests() {
         check(js.evaluate("Object.keys(nem.features()).join(',')") == "buffer,command,option,mode,hook,face,project,timer,ai-preset,platform,generate,package"
               && js.evaluate("nem.features().generate") == "1.0", "nem.features()")
         check(js.evaluate("var f=nem.features();f.buffer='9';nem.features().buffer+(f!==nem.features())") == "1.0true", "features is a new object each call")
-        check(js.evaluate("nem.specVersion=1;nem.specVersion+'|'+ne.specVersion+'|'+(ne.packages===nem.packages)") == "0.1|0.1|true", "specVersion read-only, ne alias")
+        check(js.evaluate("nem.specVersion=1;nem.specVersion+'|'+ne.specVersion+'|'+(ne.packages===nem.packages)") == "0.1.1|0.1.1|true", "specVersion read-only, ne alias")
         let builtin = js.evaluate("nem.packages().filter(function(p){return p.origin==='built-in'}).map(function(p){return p.name+':'+p.status}).join(',')")
         check(builtin.contains("packages:loaded") && builtin.contains("doctor:loaded") && !builtin.contains("error"), "built-in rows (\(builtin))")
         let pk = js.evaluate("JSON.stringify(nem.packages().filter(function(p){return p.name==='packages'&&p.origin==='built-in'})[0].requires)")
@@ -191,7 +192,7 @@ func packagesTests() {
         let (e, out) = boot()
         let iErr = e.echo.range(of: "JS の読み込みで誤り: e.js:"), iSkip = e.echo.range(of: "パッケージを読み込まなかった: ")
         check(iErr != nil && iSkip != nil && iErr!.lowerBound < iSkip!.lowerBound, "win default.startup-skipped-after-error (\(e.echo))")
-        for x in ["c（nosuch 1 が要る・この nem には無い／nem 9 が要る・この nem は 0.1）", "d（Package-Requires の形が読めない: (emacs \"27\")）",
+        for x in ["c（nosuch 1 が要る・この nem には無い／nem 9 が要る・この nem は 0.1.1）", "d（Package-Requires の形が読めない: (emacs \"27\")）",
                   "g（generate 2 が要る・この nem は 1.0（大版が違う））", "h（generate 1.9 が要る・この nem は 1.0）"] {
             check(e.echo.contains(x), "win default.startup-skipped \(x)")
         }
